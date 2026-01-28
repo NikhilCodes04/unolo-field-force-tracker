@@ -51,3 +51,15 @@
 - **Issue:** Clicking "Clear" reset the state but fetched data using the *old* state values due to closure/async state updates.
 - **Fix:** Updated `fetchHistory` to accept optional arguments and passed empty strings directly from the Clear button handler.
 - **Reason:** Ensure the data is refreshed immediately with cleared filters.
+
+## 9. Manager Client List Empty
+- **Location:** `backend/routes/checkin.js`
+- **Issue:** Managers could not see any clients in the check-in dropdown because the query filtered by `employee_clients` table, where managers had no assignments.
+- **Fix:** Updated `GET /clients` and `POST /` (checkin) to allow managers to see/check-in to ALL clients.
+- **Reason:** Managers should have global access to clients for check-ins.
+
+## 10. Check-in SQL Quote Error
+- **Location:** `backend/routes/checkin.js` line 56
+- **Issue:** Using double quotes (`"checked_in"`) for a string literal caused a "no such column" error in SQLite.
+- **Fix:** Changed to single quotes (`'checked_in'`).
+- **Reason:** SQLite treats double quotes as identifiers (columns/tables) and single quotes as string literals.

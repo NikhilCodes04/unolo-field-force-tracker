@@ -12,6 +12,7 @@ function CheckIn({ user }) {
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
 
+
     useEffect(() => {
         fetchData();
         getCurrentLocation();
@@ -156,7 +157,7 @@ function CheckIn({ user }) {
                         You are currently checked in at <strong>{activeCheckin.client_name}</strong>
                     </p>
                     <p className="text-sm text-blue-600 mt-1">
-                        Since: {new Date(activeCheckin.checkin_time).toLocaleString()}
+                        Since: {new Date(activeCheckin.checkin_time + 'Z').toLocaleString()}
                     </p>
                     <button
                         onClick={handleCheckOut}
@@ -192,6 +193,8 @@ function CheckIn({ user }) {
                                 ))}
                             </select>
                         </div>
+
+
 
                         <div className="mb-4">
                             <label className="block text-gray-700 text-sm font-medium mb-2">

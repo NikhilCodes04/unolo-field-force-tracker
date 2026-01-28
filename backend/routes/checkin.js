@@ -7,12 +7,21 @@ const router = express.Router();
 // Get assigned clients for employee
 router.get('/clients', authenticateToken, async (req, res) => {
     try {
-        const [clients] = await pool.execute(
-            `SELECT c.* FROM clients c
-             INNER JOIN employee_clients ec ON c.id = ec.client_id
-             WHERE ec.employee_id = ?`,
-            [req.user.id]
-        );
+        let query;
+        let params = [];
+
+        if (req.user.role === 'manager') {
+            // Managers can check in to any client
+            query = 'SELECT * FROM clients';
+        } else {
+            // Employees only see assigned clients
+            query = `SELECT c.* FROM clients c
+                     INNER JOIN employee_clients ec ON c.id = ec.client_id
+                     WHERE ec.employee_id = ?`;
+            params = [req.user.id];
+        }
+
+        const [clients] = await pool.execute(query, params);
 
         res.json({ success: true, data: clients });
     } catch (error) {
@@ -20,6 +29,24 @@ router.get('/clients', authenticateToken, async (req, res) => {
         res.status(500).json({ success: false, message: 'Failed to fetch clients' });
     }
 });
+
+// Haversine formula to calculate distance between two points in km
+function calculateDistance(lat1, lon1, lat2, lon2) {
+    const R = 6371; // Radius of the earth in km
+    const dLat = deg2rad(lat2 - lat1);
+    const dLon = deg2rad(lon2 - lon1);
+    const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(deg2rad(lat1)) * Math.cos(deg2rad(lat2)) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    const d = R * c; // Distance in km
+    return parseFloat(d.toFixed(2));
+}
+
+function deg2rad(deg) {
+    return deg * (Math.PI / 180);
+}
 
 // Create new check-in
 router.post('/', authenticateToken, async (req, res) => {
@@ -30,19 +57,21 @@ router.post('/', authenticateToken, async (req, res) => {
             return res.status(400).json({ success: false, message: 'Client ID is required' });
         }
 
-        // Check if employee is assigned to this client
-        const [assignments] = await pool.execute(
-            'SELECT * FROM employee_clients WHERE employee_id = ? AND client_id = ?',
-            [req.user.id, client_id]
-        );
+        // Check if employee is assigned to this client (skip for managers)
+        if (req.user.role !== 'manager') {
+            const [assignments] = await pool.execute(
+                'SELECT * FROM employee_clients WHERE employee_id = ? AND client_id = ?',
+                [req.user.id, client_id]
+            );
 
-        if (assignments.length === 0) {
-            return res.status(403).json({ success: false, message: 'You are not assigned to this client' });
+            if (assignments.length === 0) {
+                return res.status(403).json({ success: false, message: 'You are not assigned to this client' });
+            }
         }
 
         // Check for existing active check-in
         const [activeCheckins] = await pool.execute(
-            'SELECT * FROM checkins WHERE employee_id = ? AND status = "checked_in"',
+            "SELECT * FROM checkins WHERE employee_id = ? AND status = 'checked_in'",
             [req.user.id]
         );
 
@@ -53,17 +82,32 @@ router.post('/', authenticateToken, async (req, res) => {
             });
         }
 
+        // Get Client Location for distance calculation
+        const [clients] = await pool.execute(
+            'SELECT latitude, longitude FROM clients WHERE id = ?',
+            [client_id]
+        );
+
+        let distance = 0;
+        if (clients.length > 0 && latitude && longitude) {
+            const client = clients[0];
+            if (client.latitude && client.longitude) {
+                distance = calculateDistance(latitude, longitude, client.latitude, client.longitude);
+            }
+        }
+
         const [result] = await pool.execute(
-            `INSERT INTO checkins (employee_id, client_id, latitude, longitude, notes, status)
-             VALUES (?, ?, ?, ?, ?, 'checked_in')`,
-            [req.user.id, client_id, latitude, longitude, notes || null]
+            `INSERT INTO checkins (employee_id, client_id, latitude, longitude, distance_from_client, notes, status)
+             VALUES (?, ?, ?, ?, ?, ?, 'checked_in')`,
+            [req.user.id, client_id, latitude, longitude, distance, notes || null]
         );
 
         res.status(201).json({
             success: true,
             data: {
                 id: result.insertId,
-                message: 'Checked in successfully'
+                message: 'Checked in successfully',
+                distance_from_client: distance
             }
         });
     } catch (error) {

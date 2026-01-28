@@ -47,8 +47,8 @@ function History({ user }) {
 
     const totalHours = (checkins || []).reduce((total, checkin) => {
         if (checkin.checkout_time) {
-            const checkinTime = new Date(checkin.checkin_time);
-            const checkoutTime = new Date(checkin.checkout_time);
+            const checkinTime = new Date(checkin.checkin_time + 'Z');
+            const checkoutTime = new Date(checkin.checkout_time + 'Z');
             const hours = (checkoutTime - checkinTime) / (1000 * 60 * 60);
             return total + hours;
         }
@@ -147,8 +147,8 @@ function History({ user }) {
                         </thead>
                         <tbody>
                             {checkins.map((checkin) => {
-                                const checkinTime = new Date(checkin.checkin_time);
-                                const checkoutTime = checkin.checkout_time ? new Date(checkin.checkout_time) : null;
+                                const checkinTime = new Date(checkin.checkin_time + 'Z');
+                                const checkoutTime = checkin.checkout_time ? new Date(checkin.checkout_time + 'Z') : null;
                                 const duration = checkoutTime
                                     ? ((checkoutTime - checkinTime) / (1000 * 60 * 60)).toFixed(1) + 'h'
                                     : 'Active';
