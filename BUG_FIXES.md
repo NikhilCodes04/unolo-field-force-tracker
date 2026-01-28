@@ -39,3 +39,15 @@
 - **Issue:** If geolocation failed or timed out, the user was stuck with "Getting location..." and a disabled submit button.
 - **Fix:** Added a "Retry" button to manually trigger location fetching again.
 - **Reason:** Improved user experience and recovery from ephemeral errors.
+
+## 7. API Status Codes
+- **Location:** `backend/routes/checkin.js` line 30
+- **Issue:** Returned status `200 OK` when Client ID was missing, which should be a validation error.
+- **Fix:** Changed to status `400 Bad Request`.
+- **Reason:** Adhering to REST/HTTP standards.
+
+## 8. History Filter Clear Bug
+- **Location:** `frontend/src/pages/History.jsx`
+- **Issue:** Clicking "Clear" reset the state but fetched data using the *old* state values due to closure/async state updates.
+- **Fix:** Updated `fetchHistory` to accept optional arguments and passed empty strings directly from the Clear button handler.
+- **Reason:** Ensure the data is refreshed immediately with cleared filters.

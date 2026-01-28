@@ -12,13 +12,16 @@ function History({ user }) {
         fetchHistory();
     }, []);
 
-    const fetchHistory = async () => {
+    const fetchHistory = async (customStart, customEnd) => {
         try {
             let url = '/checkin/history';
             const params = new URLSearchParams();
 
-            if (startDate) params.append('start_date', startDate);
-            if (endDate) params.append('end_date', endDate);
+            const effectiveStart = customStart !== undefined ? customStart : startDate;
+            const effectiveEnd = customEnd !== undefined ? customEnd : endDate;
+
+            if (effectiveStart) params.append('start_date', effectiveStart);
+            if (effectiveEnd) params.append('end_date', effectiveEnd);
 
             if (params.toString()) {
                 url += '?' + params.toString();
@@ -105,7 +108,7 @@ function History({ user }) {
                             setStartDate('');
                             setEndDate('');
                             setLoading(true);
-                            fetchHistory();
+                            fetchHistory('', '');
                         }}
                         className="px-4 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300"
                     >
@@ -165,8 +168,8 @@ function History({ user }) {
                                         </td>
                                         <td className="px-4 py-3">
                                             <span className={`px-2 py-1 rounded text-xs ${duration === 'Active'
-                                                    ? 'bg-green-100 text-green-800'
-                                                    : 'bg-gray-100 text-gray-800'
+                                                ? 'bg-green-100 text-green-800'
+                                                : 'bg-gray-100 text-gray-800'
                                                 }`}>
                                                 {duration}
                                             </span>
