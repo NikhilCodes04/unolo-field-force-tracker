@@ -15,13 +15,11 @@ function Counter({ initialValue = 0, showDouble = true }) {
     }, [isRunning]);
 
     if (showDouble) {
-        useEffect(() => {
-            console.log('Double value:', count * 2);
-        }, [count]);
+        // Double value effect removed
     }
 
     const logCount = () => {
-        console.log('Count from ref:', countRef.current);
+        // Logging removed
     };
 
     const doubled = useMemo(() => {
