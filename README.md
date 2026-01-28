@@ -65,7 +65,7 @@ Frontend runs on: `http://localhost:5173`
 
 ### Check-ins
 - `GET /api/checkin/clients` - Get assigned clients
-- `POST /api/checkin` - Create check-in
+- `POST /api/checkin` - Create check-in (Now accepts `latitude`, `longitude` for distance calc)
 - `PUT /api/checkin/checkout` - Checkout
 - `GET /api/checkin/history` - Get check-in history
 - `GET /api/checkin/active` - Get active check-in
@@ -74,7 +74,24 @@ Frontend runs on: `http://localhost:5173`
 - `GET /api/dashboard/stats` - Manager stats
 - `GET /api/dashboard/employee` - Employee stats
 
-## Notes
+### Reports (New)
+- `GET /api/reports/daily-summary?date=YYYY-MM-DD` - Get daily team summary (Manager only)
 
-- The database uses SQLite - no external database setup required
-- Run `npm run init-db` to reset the database to initial state
+## Features Implemented
+
+### Feature A: Real-time Distance Calculation
+- **Logic:** Uses Haversine formula to calculate distance between employee's live location and client's fixed coordinates.
+- **Frontend:** Displays real-time distance on the Check-in form. Shows a warning icon if the distance exceeds 0.5 km.
+- **Backend:** Validates and stores the distance in the `checkins` table.
+- **History:** Distance is now visible in the attendance history table.
+
+### Feature B: Daily Summary Report API
+- **Endpoint:** `GET /api/reports/daily-summary`
+- **Functionality:** Provides a consolidated view of team activity for a specific date.
+- **Data Points:** Total check-ins, unique active employees, and a detailed per-employee breakdown including clients visited and working hours.
+
+## Architecture Decisions
+
+1.  **Timezone Handling:** The backend stores all timestamps in UTC. The frontend is responsible for converting these to the user's local time (appending 'Z' ensures correct parsing).
+2.  **Distance Calculation:** Performed on both Frontend (for immediate UI feedback) and Backend (for verification/storage).
+3.  **Authentication:** Unified `JWT_SECRET` usage across all modules to prevent verification errors. Middleware strictly enforces Role-Based Access Control (RBAC) for Manager-only routes.

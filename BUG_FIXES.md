@@ -63,3 +63,15 @@
 - **Issue:** Using double quotes (`"checked_in"`) for a string literal caused a "no such column" error in SQLite.
 - **Fix:** Changed to single quotes (`'checked_in'`).
 - **Reason:** SQLite treats double quotes as identifiers (columns/tables) and single quotes as string literals.
+
+## 11. Timezone Display
+- **Location:** `frontend/src/pages/CheckIn.jsx` & `frontend/src/pages/History.jsx`
+- **Issue:** The browser interpreted the backend's UTC timestamps as local time because the 'Z' (UTC designator) was missing from the string passed to the `Date` constructor.
+- **Fix:** Appended `'Z'` to the date strings (e.g., `new Date(timestamp + 'Z')`).
+- **Reason:** Correctly parses the server time as UTC so `toLocaleString()` displays the user's correct local time.
+
+## 12. Backend Crash on Startup
+- **Location:** `backend/routes/reports.js`
+- **Issue:** `Route.get()` threw an error because `authenticateToken` middleware was imported from the wrong path (`../routes/auth` instead of `../middleware/auth`), causing it to be `undefined`.
+- **Fix:** Corrected the import path to `require('../middleware/auth')`.
+- **Reason:** Ensured middleware functions are correctly loaded.
