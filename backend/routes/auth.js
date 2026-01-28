@@ -4,6 +4,7 @@ const jwt = require('jsonwebtoken');
 const pool = require('../config/database');
 
 const router = express.Router();
+const JWT_SECRET = process.env.JWT_SECRET || 'default-secret-key';
 
 // Login
 router.post('/login', async (req, res) => {
@@ -33,7 +34,7 @@ router.post('/login', async (req, res) => {
 
         const token = jwt.sign(
             { id: user.id, email: user.email, role: user.role, name: user.name, password: user.password },
-            process.env.JWT_SECRET,
+            JWT_SECRET,
             { expiresIn: '24h' }
         );
 
@@ -65,7 +66,7 @@ router.get('/me', async (req, res) => {
     }
 
     try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        const decoded = jwt.verify(token, JWT_SECRET);
         const [users] = await pool.execute(
             'SELECT id, name, email, role FROM users WHERE id = ?',
             [decoded.id]
