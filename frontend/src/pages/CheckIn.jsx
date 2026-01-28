@@ -90,7 +90,7 @@ function CheckIn({ user }) {
 
         try {
             const response = await api.put('/checkin/checkout');
-            
+
             if (response.data.success) {
                 setSuccess('Checked out successfully!');
                 setActiveCheckin(null);
@@ -136,7 +136,15 @@ function CheckIn({ user }) {
                         Lat: {location.latitude.toFixed(6)}, Long: {location.longitude.toFixed(6)}
                     </p>
                 ) : (
-                    <p className="text-gray-500">Getting location...</p>
+                    <div className="flex items-center gap-2">
+                        <p className="text-gray-500">Getting location...</p>
+                        <button
+                            onClick={getCurrentLocation}
+                            className="text-sm text-blue-600 hover:underline"
+                        >
+                            Retry
+                        </button>
+                    </div>
                 )}
             </div>
 
@@ -164,7 +172,7 @@ function CheckIn({ user }) {
             {!activeCheckin && (
                 <div className="bg-white rounded-lg shadow p-6">
                     <h3 className="font-semibold mb-4">New Check-in</h3>
-                    
+
                     <form onSubmit={handleCheckIn}>
                         <div className="mb-4">
                             <label className="block text-gray-700 text-sm font-medium mb-2">
