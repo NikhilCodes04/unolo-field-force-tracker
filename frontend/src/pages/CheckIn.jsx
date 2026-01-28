@@ -11,6 +11,35 @@ function CheckIn({ user }) {
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
+    const [distance, setDistance] = useState(null);
+
+    useEffect(() => {
+        if (selectedClient && location && clients.length > 0) {
+            const client = clients.find(c => c.id === parseInt(selectedClient));
+            if (client && client.latitude && client.longitude) {
+                const dist = calculateDistance(
+                    location.latitude,
+                    location.longitude,
+                    client.latitude,
+                    client.longitude
+                );
+                setDistance(dist);
+            }
+        }
+    }, [selectedClient, location, clients]);
+
+    // Haversine formula
+    const calculateDistance = (lat1, lon1, lat2, lon2) => {
+        const R = 6371; // Radius of the earth in km
+        const dLat = (lat2 - lat1) * (Math.PI / 180);
+        const dLon = (lon2 - lon1) * (Math.PI / 180);
+        const a =
+            Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(lat1 * (Math.PI / 180)) * Math.cos(lat2 * (Math.PI / 180)) *
+            Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        return R * c; // Distance in km
+    };
 
 
     useEffect(() => {
@@ -194,7 +223,22 @@ function CheckIn({ user }) {
                             </select>
                         </div>
 
-
+                        {/* Distance Warning */}
+                        {distance !== null && (
+                            <div className={`mb-4 p-3 rounded-md ${distance > 0.5 ? 'bg-orange-100 text-orange-800' : 'bg-blue-50 text-blue-800'}`}>
+                                <p className="font-medium">
+                                    Distance from client: {distance.toFixed(2)} km
+                                </p>
+                                {distance > 0.5 && (
+                                    <div className="flex items-center gap-2 mt-1 text-sm text-orange-800">
+                                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                                        </svg>
+                                        <span>You are far from the client location.</span>
+                                    </div>
+                                )}
+                            </div>
+                        )}
 
                         <div className="mb-4">
                             <label className="block text-gray-700 text-sm font-medium mb-2">

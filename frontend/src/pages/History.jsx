@@ -139,6 +139,7 @@ function History({ user }) {
                             <tr>
                                 <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">Date</th>
                                 <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">Client</th>
+                                <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">Distance</th>
                                 <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">Check-in</th>
                                 <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">Check-out</th>
                                 <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">Duration</th>
@@ -161,6 +162,9 @@ function History({ user }) {
                                         <td className="px-4 py-3">
                                             <div>{checkin.client_name}</div>
                                             <div className="text-xs text-gray-500">{checkin.client_address}</div>
+                                        </td>
+                                        <td className="px-4 py-3 text-sm text-gray-600">
+                                            {checkin.distance_from_client ? `${checkin.distance_from_client} km` : '-'}
                                         </td>
                                         <td className="px-4 py-3">{checkinTime.toLocaleTimeString()}</td>
                                         <td className="px-4 py-3">
