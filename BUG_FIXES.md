@@ -27,3 +27,15 @@
 - **Issue:** The `start_date` and `end_date` query parameters were directly interpolated into the SQL string (`'${start_date}'`).
 - **Fix:** Changed to use parameterized queries (`?`) and pushed values to the `params` array.
 - **Reason:** Prevent SQL injection attacks.
+
+## 5. History Page Crash
+- **Location:** `frontend/src/pages/History.jsx` line 45
+- **Issue:** The code attempted to run `.reduce()` on `checkins` state which is initialized to `null`. This caused a runtime error before the data fetch completed.
+- **Fix:** Changed to `(checkins || []).reduce(...)`.
+- **Reason:** Safely handle the initial null state.
+
+## 6. Check-in Form Location Issues
+- **Location:** `frontend/src/pages/CheckIn.jsx`
+- **Issue:** If geolocation failed or timed out, the user was stuck with "Getting location..." and a disabled submit button.
+- **Fix:** Added a "Retry" button to manually trigger location fetching again.
+- **Reason:** Improved user experience and recovery from ephemeral errors.
